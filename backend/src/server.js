@@ -19,6 +19,10 @@ function buildDatabaseUrl() {
 }
 
 const pool = new pg.Pool({ connectionString: buildDatabaseUrl() });
+// Prevent unhandled EventEmitter crashes when PostgreSQL restarts or resets idle connections
+pool.on('error', err => {
+  console.error('Idle PostgreSQL client error (pool will reconnect automatically):', err.message);
+});
 app.use(cors());
 app.use(express.json());
 

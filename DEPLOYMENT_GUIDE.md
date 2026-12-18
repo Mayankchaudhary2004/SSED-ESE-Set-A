@@ -1,49 +1,47 @@
 # Online Bookstore — Deployment & Monitoring Guide (SSED ESE Set-A)
 
-| Student Details | Information |
+| Student & Submission Details | Value |
 |---|---|
-| **Name** | Mayank Chaudhary |
-| **University Roll Number** | 202401100300152 |
-| **Program** | B.Tech |
-| **Branch** | CSE AI - C |
-| **Course** | Software System Engineering and DevOps (`AI316B`) — ESE Set A |
+| **Student Name** | Mayank Chaudhary |
+| **University Roll Number** | `202401100300152` |
+| **Program & Branch** | B.Tech — CSE AI - C |
+| **Forked GitHub Repository** | https://github.com/Mayankchaudhary2004/SSED-ESE-Set-A |
+| **Pull Request** | https://github.com/atindeRR/SSED-ESE-Set-A/pull/84 |
 
-> The original examination question paper is preserved unmodified in [README.md](./README.md). This guide documents the completed deployment, URLs, Docker Hub images, monitoring setup, and verification commands.
+> For the complete 15-section setup guide see [README.md](./README.md). The original examination question paper is preserved in [SET_A_EXAM_SPEC.md](./SET_A_EXAM_SPEC.md).
 
 ## 1. Published Container Images (Docker Hub)
 - **Backend:** `chaudharymayank2544/bookstore-backend:1.0.0` — https://hub.docker.com/r/chaudharymayank2544/bookstore-backend
 - **Frontend:** `chaudharymayank2544/bookstore-frontend:1.0.0` — https://hub.docker.com/r/chaudharymayank2544/bookstore-frontend
 
 ## 2. Live Service URLs (Local `kind` Cluster)
-| Component | Namespace | Service Type | URL |
-|---|---|---|---|
-| **Online Bookstore UI** | `bookstore` | `NodePort` (`30080`) | http://localhost:30080 |
-| **Bookstore API** | `bookstore` | `ClusterIP` (`3000`, proxied via Frontend) | http://localhost:30080/api/books |
-| **Backend Health** | `bookstore` | `ClusterIP` (`3000`, proxied via Frontend) | http://localhost:30080/health |
-| **Backend Metrics** | `bookstore` | `ClusterIP` (`3000`, proxied via Frontend) | http://localhost:30080/metrics |
-| **Prometheus UI** | `monitoring` | `NodePort` (`30090`) | http://localhost:30090 |
-| **Grafana UI** | `monitoring` | `NodePort` (`30030`) | http://localhost:30030 (`admin` / `admin`) |
+| Component | Namespace | Access Path | Status | URL |
+|---|---|---|---|---|
+| **Online Bookstore UI** | `bookstore` | NodePort `30080` | **Verified Active** | http://localhost:30080 |
+| **Book Catalogue / Orders API** | `bookstore` | ClusterIP `3000` (proxied) | **Verified Active** | http://localhost:30080/api/books & `/api/orders` |
+| **Backend Health & Metrics** | `bookstore` | ClusterIP `3000` (proxied) | **Verified Active** | http://localhost:30080/health & `/metrics` |
+| **Prometheus UI** | `monitoring` | NodePort `30090` | **Verified Active** | http://localhost:30090 |
+| **Grafana UI** | `monitoring` | NodePort `30030` | **Verified Active** | http://localhost:30030 (`admin` / `admin`) |
+| **NGINX Ingress** | `bookstore` | `k8s/07-ingress.yaml` | **Optional (Not active in local `kind`)** | `http://bookstore.local` (requires Ingress controller) |
 
-## 3. Quick Start (Reproduce Entire Exam Solution)
+## 3. Quick Reproduction Commands
 ```powershell
-# 1. Create local Kubernetes cluster with NodePort mappings
+# 1. Create kind cluster (maps NodePorts 30080, 30090, 30030 to localhost)
 kind create cluster --config ./kind-config.yaml
 
-# 2. Deploy Online Bookstore (Q1)
+# 2. Deploy Online Bookstore (Q1) + metrics-server for HPA
 kubectl apply -f ./k8s/
-kubectl get pods,svc,pvc,cm,secret,ingress,hpa -n bookstore
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.7.2/components.yaml
+kubectl patch deployment metrics-server -n kube-system --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
 
-# 3. Deploy Prometheus, kube-state-metrics, and Grafana (Q2)
+# 3. Deploy Monitoring Stack (Q2: kube-state-metrics, Prometheus, Grafana)
 kubectl apply -f ./k8s/monitoring/
-kubectl get pods,svc -n monitoring
 
-# 4. Run full automated verification (16 checks covering Q1 & Q2)
+# 4. Run full 18-check automated technical verification
 powershell -ExecutionPolicy Bypass -File ./verify-set-a.ps1
 ```
 
-## 4. Key Deliverables in This Repository
-- **Application & Docker:** `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yml`
-- **Kubernetes Manifests (Q1):** `k8s/00-namespace.yaml` through `k8s/08-hpa.yaml`, `kind-config.yaml`
-- **Monitoring & Alerting (Q2):** `prometheus/prometheus.yml`, `k8s/monitoring/`, `grafana/online-bookstore-dashboard.json`, `grafana/alert-rules.yaml`
-- **Screenshots:** `screenshots/`
-- **Organized Deliverables & Reports:** `EXAM_DELIVERABLES/` (`MASTER_SUMMARY.md`, `VERIFICATION_REPORT.md`, `EXECUTION_COMMANDS.md`, `FINAL_EXAM_REVISION.md`, `QUESTION_1/`, `QUESTION_2/`)
+## 4. Verification Summary
+- **Technical Automated Checks (`verify-set-a.ps1`):** **18 / 18 PASSED** (Dockerfiles, Docker Hub remote manifests, Namespace, ConfigMap/Secret Service DNS, Bound PVC, 0-restart Pod stability, live HPA CPU `11%–18%/70%`, live UI/API/DB order persistence, `/metrics`, 5/5 UP Prometheus targets, 3/3 PromQL queries, Grafana datasource OK, 5-panel dashboard, live Grafana alert rule).
+- **Additional Live Tests Verified:** PostgreSQL PVC persistence across Pod deletion & recreation (`ORD-1797572825749-316`), live Grafana alert firing (`Normal -> Pending -> Firing` at 33.51% 5xx rate).
+- **GitHub Submission:** **1 / 1** — Forked to `Mayankchaudhary2004/SSED-ESE-Set-A` and PR #84 open at `https://github.com/atindeRR/SSED-ESE-Set-A/pull/84`.
