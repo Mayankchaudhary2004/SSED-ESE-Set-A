@@ -1,17 +1,17 @@
-# Final Verification Report — SSED ESE Set-A
+# Final Verification Report â€” SSED ESE Set-A
 
 - **Student Name:** Mayank Chaudhary
 - **University Roll Number:** 202401100300152
-- **Program / Branch:** B.Tech — CSE AI - C
+- **Program / Branch:** B.Tech â€” CSE AI - C
 - **Date:** 2026-12-18
 - **Cluster:** `kind-bookstore-cluster` (Kubernetes `v1.31.2`, Docker Engine `29.9.3`)
-- **Automated Verification Suite:** `verify-set-a.ps1` — **16 PASSED | 0 FAILED (100%)**
+- **Automated Verification Suite:** `verify-set-a.ps1` â€” **16 PASSED | 0 FAILED (100%)**
 
 ---
 
 ## 1. Requirement-by-Requirement Verification Matrix
 
-### Question 1 — Containerization & Kubernetes Deployment (50 Marks)
+### Question 1 â€” Containerization & Kubernetes Deployment (50 Marks)
 
 | Check ID | Requirement | Status | Execution Evidence |
 |---|---|---|---|
@@ -26,7 +26,7 @@
 | **Q1.B.6** | CPU/memory requests & limits and `/health` liveness & readiness probes | **PASS** | Verified on live Deployment JSON specs for both `frontend` and `backend`; `backend` probes use `HTTP GET /health:3000`. |
 | **Q1.B.7** | End-to-end UI, `/health`, `/api/books`, and `POST /api/orders` | **PASS** | `GET /` HTTP 200; `GET /health` -> `{"status":"ok","database":"connected"}`; `GET /api/books` -> 4 seeded books; `POST /api/orders` -> HTTP 201 with persisted `orderId`. |
 
-### Question 2 — Monitoring, Dashboarding & Alerting (50 Marks)
+### Question 2 â€” Monitoring, Dashboarding & Alerting (50 Marks)
 
 | Check ID | Requirement | Status | Execution Evidence |
 |---|---|---|---|
@@ -43,7 +43,7 @@
 
 | Item | Status | Notes |
 |---|---|---|
-| **GitHub Fork & Pull Request to `atindeRR/SSED-ESE-Set-A`** | **BLOCKED (External Auth)** | Requires student's GitHub account fork & Moodle submission (Roll Number / Name in PR description). All local code, manifests, exports, and screenshots are ready to commit and push. |
+| **GitHub Fork & Pull Request to `atindeRR/SSED-ESE-Set-A`** | **PASS** | Forked to https://github.com/Mayankchaudhary2004/SSED-ESE-Set-A, pushed 3+ commits, and opened PR https://github.com/atindeRR/SSED-ESE-Set-A/pull/84 with Name (Mayank Chaudhary), Roll No (202401100300152), B.Tech CSE AI - C. |
 
 ---
 
